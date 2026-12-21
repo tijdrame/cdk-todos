@@ -1,0 +1,2053 @@
+{
+ "Resources": {
+  "TodosTable250330D8": {
+   "Type": "AWS::DynamoDB::Table",
+   "Properties": {
+    "AttributeDefinitions": [
+     {
+      "AttributeName": "id",
+      "AttributeType": "S"
+     }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "KeySchema": [
+     {
+      "AttributeName": "id",
+      "KeyType": "HASH"
+     }
+    ],
+    "TableName": "Todos"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosTable/Resource"
+   }
+  },
+  "CreateTodoFnServiceRoleBEA7BC11": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/CreateTodoFn/ServiceRole/Resource"
+   }
+  },
+  "CreateTodoFnServiceRoleDefaultPolicy8F8EA2DF": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "TodosTable250330D8",
+          "Arn"
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "TodosTable250330D8",
+          "Arn"
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "CreateTodoFnServiceRoleDefaultPolicy8F8EA2DF",
+    "Roles": [
+     {
+      "Ref": "CreateTodoFnServiceRoleBEA7BC11"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/CreateTodoFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "CreateTodoFn423298A3": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "4e7354a2f555d8d10b62f737c8c9ed5c5dabe651f94acc88165e2b220158b418.jar"
+    },
+    "Environment": {
+     "Variables": {
+      "TABLE_NAME": {
+       "Ref": "TodosTable250330D8"
+      }
+     }
+    },
+    "Handler": "com.todo.handler.CreateTodoHandler::handleRequest",
+    "MemorySize": 512,
+    "Role": {
+     "Fn::GetAtt": [
+      "CreateTodoFnServiceRoleBEA7BC11",
+      "Arn"
+     ]
+    },
+    "Runtime": "java25",
+    "Timeout": 15
+   },
+   "DependsOn": [
+    "CreateTodoFnServiceRoleDefaultPolicy8F8EA2DF",
+    "CreateTodoFnServiceRoleBEA7BC11"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/CreateTodoFn/Resource",
+    "aws:asset:path": "asset.4e7354a2f555d8d10b62f737c8c9ed5c5dabe651f94acc88165e2b220158b418.jar",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "CreateTodoFnLogRetentionB0C13384": {
+   "Type": "Custom::LogRetention",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+      "Arn"
+     ]
+    },
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "CreateTodoFn423298A3"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 7
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/CreateTodoFn/LogRetention/Resource"
+   }
+  },
+  "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/Resource"
+   }
+  },
+  "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "logs:PutRetentionPolicy",
+        "logs:DeleteRetentionPolicy"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB",
+    "Roles": [
+     {
+      "Ref": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Handler": "index.handler",
+    "Runtime": "nodejs24.x",
+    "Timeout": 900,
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "2819175352ad1ce0dae768e83fc328fb70fb5f10b4a8ff0ccbcb791f02b0716d.zip"
+    },
+    "Role": {
+     "Fn::GetAtt": [
+      "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB",
+      "Arn"
+     ]
+    }
+   },
+   "DependsOn": [
+    "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB",
+    "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/Resource",
+    "aws:asset:path": "asset.2819175352ad1ce0dae768e83fc328fb70fb5f10b4a8ff0ccbcb791f02b0716d",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "ListTodosFnServiceRole6B9B3FF2": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/ListTodosFn/ServiceRole/Resource"
+   }
+  },
+  "ListTodosFnServiceRoleDefaultPolicyF397D066": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "TodosTable250330D8",
+          "Arn"
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "TodosTable250330D8",
+          "Arn"
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "ListTodosFnServiceRoleDefaultPolicyF397D066",
+    "Roles": [
+     {
+      "Ref": "ListTodosFnServiceRole6B9B3FF2"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/ListTodosFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "ListTodosFn3D40DFB4": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "4e7354a2f555d8d10b62f737c8c9ed5c5dabe651f94acc88165e2b220158b418.jar"
+    },
+    "Environment": {
+     "Variables": {
+      "TABLE_NAME": {
+       "Ref": "TodosTable250330D8"
+      }
+     }
+    },
+    "Handler": "com.todo.handler.ListTodosHandler::handleRequest",
+    "MemorySize": 512,
+    "Role": {
+     "Fn::GetAtt": [
+      "ListTodosFnServiceRole6B9B3FF2",
+      "Arn"
+     ]
+    },
+    "Runtime": "java25",
+    "Timeout": 15
+   },
+   "DependsOn": [
+    "ListTodosFnServiceRoleDefaultPolicyF397D066",
+    "ListTodosFnServiceRole6B9B3FF2"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/ListTodosFn/Resource",
+    "aws:asset:path": "asset.4e7354a2f555d8d10b62f737c8c9ed5c5dabe651f94acc88165e2b220158b418.jar",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "DeleteTodoFnServiceRoleA88B357E": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/DeleteTodoFn/ServiceRole/Resource"
+   }
+  },
+  "DeleteTodoFnServiceRoleDefaultPolicy2F107B00": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "TodosTable250330D8",
+          "Arn"
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "TodosTable250330D8",
+          "Arn"
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "DeleteTodoFnServiceRoleDefaultPolicy2F107B00",
+    "Roles": [
+     {
+      "Ref": "DeleteTodoFnServiceRoleA88B357E"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/DeleteTodoFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "DeleteTodoFnF023E10A": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "4e7354a2f555d8d10b62f737c8c9ed5c5dabe651f94acc88165e2b220158b418.jar"
+    },
+    "Environment": {
+     "Variables": {
+      "TABLE_NAME": {
+       "Ref": "TodosTable250330D8"
+      }
+     }
+    },
+    "Handler": "com.todo.handler.DeleteTodoHandler::handleRequest",
+    "MemorySize": 512,
+    "Role": {
+     "Fn::GetAtt": [
+      "DeleteTodoFnServiceRoleA88B357E",
+      "Arn"
+     ]
+    },
+    "Runtime": "java25",
+    "Timeout": 15
+   },
+   "DependsOn": [
+    "DeleteTodoFnServiceRoleDefaultPolicy2F107B00",
+    "DeleteTodoFnServiceRoleA88B357E"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/DeleteTodoFn/Resource",
+    "aws:asset:path": "asset.4e7354a2f555d8d10b62f737c8c9ed5c5dabe651f94acc88165e2b220158b418.jar",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "UpdateTodoFnServiceRole7C08B726": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/UpdateTodoFn/ServiceRole/Resource"
+   }
+  },
+  "UpdateTodoFnServiceRoleDefaultPolicy1FCB4CAB": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "TodosTable250330D8",
+          "Arn"
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "TodosTable250330D8",
+          "Arn"
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "UpdateTodoFnServiceRoleDefaultPolicy1FCB4CAB",
+    "Roles": [
+     {
+      "Ref": "UpdateTodoFnServiceRole7C08B726"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/UpdateTodoFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "UpdateTodoFnD314B3AB": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "4e7354a2f555d8d10b62f737c8c9ed5c5dabe651f94acc88165e2b220158b418.jar"
+    },
+    "Environment": {
+     "Variables": {
+      "TABLE_NAME": {
+       "Ref": "TodosTable250330D8"
+      }
+     }
+    },
+    "Handler": "com.todo.handler.UpdateTodoHandler::handleRequest",
+    "MemorySize": 512,
+    "Role": {
+     "Fn::GetAtt": [
+      "UpdateTodoFnServiceRole7C08B726",
+      "Arn"
+     ]
+    },
+    "Runtime": "java25",
+    "Timeout": 15
+   },
+   "DependsOn": [
+    "UpdateTodoFnServiceRoleDefaultPolicy1FCB4CAB",
+    "UpdateTodoFnServiceRole7C08B726"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/UpdateTodoFn/Resource",
+    "aws:asset:path": "asset.4e7354a2f555d8d10b62f737c8c9ed5c5dabe651f94acc88165e2b220158b418.jar",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "GetTodoFnServiceRole0D6C9743": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/GetTodoFn/ServiceRole/Resource"
+   }
+  },
+  "GetTodoFnServiceRoleDefaultPolicyB46CFB3F": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "TodosTable250330D8",
+          "Arn"
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "TodosTable250330D8",
+          "Arn"
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "GetTodoFnServiceRoleDefaultPolicyB46CFB3F",
+    "Roles": [
+     {
+      "Ref": "GetTodoFnServiceRole0D6C9743"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/GetTodoFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "GetTodoFn79EDF600": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "4e7354a2f555d8d10b62f737c8c9ed5c5dabe651f94acc88165e2b220158b418.jar"
+    },
+    "Environment": {
+     "Variables": {
+      "TABLE_NAME": {
+       "Ref": "TodosTable250330D8"
+      }
+     }
+    },
+    "Handler": "com.todo.handler.GetTodoHandler::handleRequest",
+    "MemorySize": 512,
+    "Role": {
+     "Fn::GetAtt": [
+      "GetTodoFnServiceRole0D6C9743",
+      "Arn"
+     ]
+    },
+    "Runtime": "java25",
+    "Timeout": 15
+   },
+   "DependsOn": [
+    "GetTodoFnServiceRoleDefaultPolicyB46CFB3F",
+    "GetTodoFnServiceRole0D6C9743"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/GetTodoFn/Resource",
+    "aws:asset:path": "asset.4e7354a2f555d8d10b62f737c8c9ed5c5dabe651f94acc88165e2b220158b418.jar",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "TodosApi10F608BB": {
+   "Type": "AWS::ApiGateway::RestApi",
+   "Properties": {
+    "Name": "TodosApi"
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Resource"
+   }
+  },
+  "TodosApiCloudWatchRole7D04CA26": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "apigateway.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs"
+       ]
+      ]
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/CloudWatchRole/Resource"
+   }
+  },
+  "TodosApiAccount14B1A5F1": {
+   "Type": "AWS::ApiGateway::Account",
+   "Properties": {
+    "CloudWatchRoleArn": {
+     "Fn::GetAtt": [
+      "TodosApiCloudWatchRole7D04CA26",
+      "Arn"
+     ]
+    }
+   },
+   "DependsOn": [
+    "TodosApi10F608BB"
+   ],
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Account"
+   }
+  },
+  "TodosApiDeploymentE94EFA293e01084cf31ca061bf17e5f53c8ca749": {
+   "Type": "AWS::ApiGateway::Deployment",
+   "Properties": {
+    "Description": "Automatically created by the RestApi construct",
+    "RestApiId": {
+     "Ref": "TodosApi10F608BB"
+    }
+   },
+   "DependsOn": [
+    "TodosApiOPTIONS521F138C",
+    "TodosApitodosidDELETECD247ECC",
+    "TodosApitodosidGET7FBC2CA3",
+    "TodosApitodosidOPTIONSEE552339",
+    "TodosApitodosidPUTD57CD575",
+    "TodosApitodosid1FDA805A",
+    "TodosApitodosGET189AE0EF",
+    "TodosApitodosOPTIONS158A2F24",
+    "TodosApitodosPOST4DDBC6B9",
+    "TodosApitodosF9C6D5FF"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Deployment/Resource",
+    "aws:cdk:do-not-refactor": true
+   }
+  },
+  "TodosApiDeploymentStageprodBB2CF63E": {
+   "Type": "AWS::ApiGateway::Stage",
+   "Properties": {
+    "DeploymentId": {
+     "Ref": "TodosApiDeploymentE94EFA293e01084cf31ca061bf17e5f53c8ca749"
+    },
+    "RestApiId": {
+     "Ref": "TodosApi10F608BB"
+    },
+    "StageName": "prod"
+   },
+   "DependsOn": [
+    "TodosApiAccount14B1A5F1"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/DeploymentStage.prod/Resource"
+   }
+  },
+  "TodosApiOPTIONS521F138C": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Fn::GetAtt": [
+      "TodosApi10F608BB",
+      "RootResourceId"
+     ]
+    },
+    "RestApiId": {
+     "Ref": "TodosApi10F608BB"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/OPTIONS/Resource"
+   }
+  },
+  "TodosApitodosF9C6D5FF": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "TodosApi10F608BB",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "todos",
+    "RestApiId": {
+     "Ref": "TodosApi10F608BB"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/Resource"
+   }
+  },
+  "TodosApitodosOPTIONS158A2F24": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "TodosApitodosF9C6D5FF"
+    },
+    "RestApiId": {
+     "Ref": "TodosApi10F608BB"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/OPTIONS/Resource"
+   }
+  },
+  "TodosApitodosid1FDA805A": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "TodosApitodosF9C6D5FF"
+    },
+    "PathPart": "{id}",
+    "RestApiId": {
+     "Ref": "TodosApi10F608BB"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/{id}/Resource"
+   }
+  },
+  "TodosApitodosidOPTIONSEE552339": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "TodosApitodosid1FDA805A"
+    },
+    "RestApiId": {
+     "Ref": "TodosApi10F608BB"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/{id}/OPTIONS/Resource"
+   }
+  },
+  "TodosApitodosidGETApiPermissionTodoStackTodosApi90E508F0GETtodosid4485F7EC": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "GetTodoFn79EDF600",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "TodosApi10F608BB"
+       },
+       "/",
+       {
+        "Ref": "TodosApiDeploymentStageprodBB2CF63E"
+       },
+       "/GET/todos/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/{id}/GET/ApiPermission.TodoStackTodosApi90E508F0.GET..todos.{id}"
+   }
+  },
+  "TodosApitodosidGETApiPermissionTestTodoStackTodosApi90E508F0GETtodosidB3016A81": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "GetTodoFn79EDF600",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "TodosApi10F608BB"
+       },
+       "/test-invoke-stage/GET/todos/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/{id}/GET/ApiPermission.Test.TodoStackTodosApi90E508F0.GET..todos.{id}"
+   }
+  },
+  "TodosApitodosidGET7FBC2CA3": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:",
+        {
+         "Ref": "AWS::Region"
+        },
+        ":lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "GetTodoFn79EDF600",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "TodosApitodosid1FDA805A"
+    },
+    "RestApiId": {
+     "Ref": "TodosApi10F608BB"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/{id}/GET/Resource"
+   }
+  },
+  "TodosApitodosidDELETEApiPermissionTodoStackTodosApi90E508F0DELETEtodosidE0BB2359": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "DeleteTodoFnF023E10A",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "TodosApi10F608BB"
+       },
+       "/",
+       {
+        "Ref": "TodosApiDeploymentStageprodBB2CF63E"
+       },
+       "/DELETE/todos/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/{id}/DELETE/ApiPermission.TodoStackTodosApi90E508F0.DELETE..todos.{id}"
+   }
+  },
+  "TodosApitodosidDELETEApiPermissionTestTodoStackTodosApi90E508F0DELETEtodosidA5954821": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "DeleteTodoFnF023E10A",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "TodosApi10F608BB"
+       },
+       "/test-invoke-stage/DELETE/todos/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/{id}/DELETE/ApiPermission.Test.TodoStackTodosApi90E508F0.DELETE..todos.{id}"
+   }
+  },
+  "TodosApitodosidDELETECD247ECC": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "DELETE",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:",
+        {
+         "Ref": "AWS::Region"
+        },
+        ":lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "DeleteTodoFnF023E10A",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "TodosApitodosid1FDA805A"
+    },
+    "RestApiId": {
+     "Ref": "TodosApi10F608BB"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/{id}/DELETE/Resource"
+   }
+  },
+  "TodosApitodosidPUTApiPermissionTodoStackTodosApi90E508F0PUTtodosid01596A8E": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "UpdateTodoFnD314B3AB",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "TodosApi10F608BB"
+       },
+       "/",
+       {
+        "Ref": "TodosApiDeploymentStageprodBB2CF63E"
+       },
+       "/PUT/todos/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/{id}/PUT/ApiPermission.TodoStackTodosApi90E508F0.PUT..todos.{id}"
+   }
+  },
+  "TodosApitodosidPUTApiPermissionTestTodoStackTodosApi90E508F0PUTtodosidC320749B": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "UpdateTodoFnD314B3AB",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "TodosApi10F608BB"
+       },
+       "/test-invoke-stage/PUT/todos/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/{id}/PUT/ApiPermission.Test.TodoStackTodosApi90E508F0.PUT..todos.{id}"
+   }
+  },
+  "TodosApitodosidPUTD57CD575": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "PUT",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:",
+        {
+         "Ref": "AWS::Region"
+        },
+        ":lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "UpdateTodoFnD314B3AB",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "TodosApitodosid1FDA805A"
+    },
+    "RestApiId": {
+     "Ref": "TodosApi10F608BB"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/{id}/PUT/Resource"
+   }
+  },
+  "TodosApitodosPOSTApiPermissionTodoStackTodosApi90E508F0POSTtodos21BD242A": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "CreateTodoFn423298A3",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "TodosApi10F608BB"
+       },
+       "/",
+       {
+        "Ref": "TodosApiDeploymentStageprodBB2CF63E"
+       },
+       "/POST/todos"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/POST/ApiPermission.TodoStackTodosApi90E508F0.POST..todos"
+   }
+  },
+  "TodosApitodosPOSTApiPermissionTestTodoStackTodosApi90E508F0POSTtodos818D7335": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "CreateTodoFn423298A3",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "TodosApi10F608BB"
+       },
+       "/test-invoke-stage/POST/todos"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/POST/ApiPermission.Test.TodoStackTodosApi90E508F0.POST..todos"
+   }
+  },
+  "TodosApitodosPOST4DDBC6B9": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:",
+        {
+         "Ref": "AWS::Region"
+        },
+        ":lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "CreateTodoFn423298A3",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "TodosApitodosF9C6D5FF"
+    },
+    "RestApiId": {
+     "Ref": "TodosApi10F608BB"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/POST/Resource"
+   }
+  },
+  "TodosApitodosGETApiPermissionTodoStackTodosApi90E508F0GETtodos8A2B40F5": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "ListTodosFn3D40DFB4",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "TodosApi10F608BB"
+       },
+       "/",
+       {
+        "Ref": "TodosApiDeploymentStageprodBB2CF63E"
+       },
+       "/GET/todos"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/GET/ApiPermission.TodoStackTodosApi90E508F0.GET..todos"
+   }
+  },
+  "TodosApitodosGETApiPermissionTestTodoStackTodosApi90E508F0GETtodos30EA7338": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "ListTodosFn3D40DFB4",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "TodosApi10F608BB"
+       },
+       "/test-invoke-stage/GET/todos"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/GET/ApiPermission.Test.TodoStackTodosApi90E508F0.GET..todos"
+   }
+  },
+  "TodosApitodosGET189AE0EF": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:",
+        {
+         "Ref": "AWS::Region"
+        },
+        ":lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "ListTodosFn3D40DFB4",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "TodosApitodosF9C6D5FF"
+    },
+    "RestApiId": {
+     "Ref": "TodosApi10F608BB"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/TodosApi/Default/todos/GET/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/02OQU/DMAyFf8vumZlaIcSxA3FAIKaO++SmpoSmSVU7VFXV/46SDq2H6H3xs/2cQfbwCIcdjrzXdbu3poL5LKhbhSNf5npy2Pm6gvkTK0vq6cslWJTFrqoR5pfgtBjvorXlEw2dYTbeLcpgB3Pp1/mkJ2+NnlJfokVxfkFmEoYiiuIcjkG3JEdkUtY3DG++KUnIpQjsTYNCI04wl8RS9CZtv2GhtQ9O1DP11k8dOYnVze8s2KSTViiJfRg0pcB3km9fR/NK/+41JPGy3Mrp6rjIuGbbE/kjSB9kUa/4i3fZPRwgvnz3w8bsh+DEdATlqn8zefU3kgEAAA=="
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoStack/CDKMetadata/Default"
+   },
+   "Condition": "CDKMetadataAvailable"
+  }
+ },
+ "Outputs": {
+  "TodosApiEndpoint25826EEB": {
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "TodosApi10F608BB"
+      },
+      ".execute-api.",
+      {
+       "Ref": "AWS::Region"
+      },
+      ".",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "TodosApiDeploymentStageprodBB2CF63E"
+      },
+      "/"
+     ]
+    ]
+   }
+  },
+  "ApiUrl": {
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "TodosApi10F608BB"
+      },
+      ".execute-api.",
+      {
+       "Ref": "AWS::Region"
+      },
+      ".",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "TodosApiDeploymentStageprodBB2CF63E"
+      },
+      "/"
+     ]
+    ]
+   }
+  }
+ },
+ "Conditions": {
+  "CDKMetadataAvailable": {
+   "Fn::Or": [
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "af-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-3"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-south-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-3"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-4"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ca-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ca-west-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "cn-north-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "cn-northwest-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-central-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-north-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-south-2"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-3"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "il-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "me-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "me-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "sa-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-east-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-west-1"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Equals": [
+      {
+       "Ref": "AWS::Region"
+      },
+      "us-west-2"
+     ]
+    }
+   ]
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}
